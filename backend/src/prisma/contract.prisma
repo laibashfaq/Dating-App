@@ -1,21 +1,121 @@
 // use prisma-8
+// Dating App contract, part 1: profiles, photos, interests.
+// Every table has row-level security (@@rls). No policies exist yet,
+// so nothing is readable until we add policies on purpose.
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum Gender {
+  @@type("pg/text@1")
+  male = "male"
+  female = "female"
+  other = "other"
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum InterestedIn {
+  @@type("pg/text@1")
+  men = "men"
+  women = "women"
+  everyone = "everyone"
+}
+
+enum RelationshipGoal {
+  @@type("pg/text@1")
+  marriage = "marriage"
+  serious_relationship = "serious_relationship"
+  not_sure_yet = "not_sure_yet"
+}
+
+enum Visibility {
+  @@type("pg/text@1")
+  hidden = "hidden"
+  matches = "matches"
+  everyone = "everyone"
+}
+
+enum AccountStatus {
+  @@type("pg/text@1")
+  active = "active"
+  paused = "paused"
+  suspended = "suspended"
+  deleted = "deleted"
+}
+
+enum VerificationStatus {
+  @@type("pg/text@1")
+  unverified = "unverified"
+  pending = "pending"
+  verified = "verified"
+  rejected = "rejected"
+}
+
+enum PhotoStatus {
+  @@type("pg/text@1")
+  pending = "pending"
+  approved = "approved"
+  rejected = "rejected"
+}
+
+// id is the same value as the Supabase login user id (auth.users.id).
+model Profile {
+  id                 Uuid                                    @id
+  displayName        String(storage: varchar, length: 50)    @map("display_name")
+  birthDate          Date                                    @map("birth_date")
+  gender             Gender
+  interestedIn       InterestedIn                            @map("interested_in")
+  city               String(storage: varchar, length: 80)
+  countryCode        String(storage: char, length: 2)        @map("country_code")
+  bio                String?
+  relationshipGoal   RelationshipGoal                        @map("relationship_goal")
+  religion           String(storage: varchar, length: 40)?
+  religionVisibility Visibility                              @default(hidden) @map("religion_visibility")
+  accountStatus      AccountStatus                           @default(active) @map("account_status")
+  verificationStatus VerificationStatus                      @default(unverified) @map("verification_status")
+  createdAt          DateTime                                @default(now()) @map("created_at")
+  updatedAt          DateTime                                @default(now()) @map("updated_at")
+  deletedAt          DateTime?                               @map("deleted_at")
+  photos             ProfilePhoto[]
+  interests          ProfileInterest[]
+
+  @@check(expression: sql`(birth_date <= (current_date - interval '18 years'))`, name: "profiles_adult_check")
+  @@check(expression: sql`(bio is null or char_length(bio) <= 500)`, name: "profiles_bio_length_check")
+  @@index([countryCode, city], map: "profiles_location_idx")
+  @@rls
+  @@map("profiles")
+}
+
+model ProfilePhoto {
+  id               Uuid        @id @default(sql`gen_random_uuid()`)
+  profileId        Uuid        @map("profile_id")
+  storagePath      String      @map("storage_path")
+  sortOrder        Int         @map("sort_order")
+  moderationStatus PhotoStatus @default(pending) @map("moderation_status")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  profile          Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade, map: "profile_photos_profile_id_fkey")
+
+  @@unique([profileId, sortOrder], map: "profile_photos_order_key")
+  @@check(expression: sql`(sort_order between 1 and 6)`, name: "profile_photos_order_check")
+  @@index([profileId], map: "profile_photos_profile_idx")
+  @@rls
+  @@map("profile_photos")
+}
+
+model Interest {
+  id       Uuid                                  @id @default(sql`gen_random_uuid()`)
+  slug     String(storage: varchar, length: 50)  @unique(map: "interests_slug_key")
+  label    String(storage: varchar, length: 80)
+  profiles ProfileInterest[]
+
+  @@rls
+  @@map("interests")
+}
+
+model ProfileInterest {
+  profileId  Uuid     @map("profile_id")
+  interestId Uuid     @map("interest_id")
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade, map: "profile_interests_profile_id_fkey")
+  interest   Interest @relation(fields: [interestId], references: [id], onDelete: Cascade, map: "profile_interests_interest_id_fkey")
+
+  @@id([profileId, interestId], map: "profile_interests_pkey")
+  @@index([interestId], map: "profile_interests_interest_idx")
+  @@rls
+  @@map("profile_interests")
 }

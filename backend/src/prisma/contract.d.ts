@@ -18,9 +18,8 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'920a87b50729a867e21706dd0fa5c3739e273a84ed89eb2f3525633b2d6ef85c'>;
-export type ExecutionHash =
-  ExecutionHashBase<'0ff7f5c55037616d53a67c7c581c1178658b41c7a674a85dd59fc3b8f9dd8a49'>;
+  StorageHashBase<'32aed03e96231ca66ac04e18a2bc79a98aa0401773b3456e5b71b7658241a189'>;
+export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -270,7 +269,44 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly Profile: {
+        readonly accountStatus: {
+          readonly output: 'active' | 'paused' | 'suspended' | 'deleted';
+          readonly input: 'active' | 'paused' | 'suspended' | 'deleted';
+        };
+        readonly gender: {
+          readonly output: 'male' | 'female' | 'other';
+          readonly input: 'male' | 'female' | 'other';
+        };
+        readonly interestedIn: {
+          readonly output: 'men' | 'women' | 'everyone';
+          readonly input: 'men' | 'women' | 'everyone';
+        };
+        readonly relationshipGoal: {
+          readonly output: 'marriage' | 'serious_relationship' | 'not_sure_yet';
+          readonly input: 'marriage' | 'serious_relationship' | 'not_sure_yet';
+        };
+        readonly religionVisibility: {
+          readonly output: 'hidden' | 'matches' | 'everyone';
+          readonly input: 'hidden' | 'matches' | 'everyone';
+        };
+        readonly verificationStatus: {
+          readonly output: 'unverified' | 'pending' | 'verified' | 'rejected';
+          readonly input: 'unverified' | 'pending' | 'verified' | 'rejected';
+        };
+      };
+      readonly ProfilePhoto: {
+        readonly moderationStatus: {
+          readonly output: 'pending' | 'approved' | 'rejected';
+          readonly input: 'pending' | 'approved' | 'rejected';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -287,7 +323,42 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly profile_photos: {
+      readonly moderation_status: {
+        readonly output: 'pending' | 'approved' | 'rejected';
+        readonly input: 'pending' | 'approved' | 'rejected';
+      };
+    };
+    readonly profiles: {
+      readonly account_status: {
+        readonly output: 'active' | 'paused' | 'suspended' | 'deleted';
+        readonly input: 'active' | 'paused' | 'suspended' | 'deleted';
+      };
+      readonly gender: {
+        readonly output: 'male' | 'female' | 'other';
+        readonly input: 'male' | 'female' | 'other';
+      };
+      readonly interested_in: {
+        readonly output: 'men' | 'women' | 'everyone';
+        readonly input: 'men' | 'women' | 'everyone';
+      };
+      readonly relationship_goal: {
+        readonly output: 'marriage' | 'serious_relationship' | 'not_sure_yet';
+        readonly input: 'marriage' | 'serious_relationship' | 'not_sure_yet';
+      };
+      readonly religion_visibility: {
+        readonly output: 'hidden' | 'matches' | 'everyone';
+        readonly input: 'hidden' | 'matches' | 'everyone';
+      };
+      readonly verification_status: {
+        readonly output: 'unverified' | 'pending' | 'verified' | 'rejected';
+        readonly input: 'unverified' | 'pending' | 'verified' | 'rejected';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -304,32 +375,59 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
-  export type public_Post = {
-    authorId: FieldOutputTypes['public']['Post']['authorId'];
-    content: FieldOutputTypes['public']['Post']['content'];
-    createdAt: FieldOutputTypes['public']['Post']['createdAt'];
-    id: FieldOutputTypes['public']['Post']['id'];
-    title: FieldOutputTypes['public']['Post']['title'];
-    updatedAt: FieldOutputTypes['public']['Post']['updatedAt'];
-    author: public_User;
-    readonly [RelationKeys]?: 'author';
+  export type public_Interest = {
+    id: FieldOutputTypes['public']['Interest']['id'];
+    label: FieldOutputTypes['public']['Interest']['label'];
+    slug: FieldOutputTypes['public']['Interest']['slug'];
+    profiles: public_ProfileInterest[];
+    readonly [RelationKeys]?: 'profiles';
   };
-  export type public_User = {
-    createdAt: FieldOutputTypes['public']['User']['createdAt'];
-    email: FieldOutputTypes['public']['User']['email'];
-    id: FieldOutputTypes['public']['User']['id'];
-    name: FieldOutputTypes['public']['User']['name'];
-    updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
-    username: FieldOutputTypes['public']['User']['username'];
-    posts: public_Post[];
-    readonly [RelationKeys]?: 'posts';
+  export type public_Profile = {
+    accountStatus: FieldOutputTypes['public']['Profile']['accountStatus'];
+    bio: FieldOutputTypes['public']['Profile']['bio'];
+    birthDate: FieldOutputTypes['public']['Profile']['birthDate'];
+    city: FieldOutputTypes['public']['Profile']['city'];
+    countryCode: FieldOutputTypes['public']['Profile']['countryCode'];
+    createdAt: FieldOutputTypes['public']['Profile']['createdAt'];
+    deletedAt: FieldOutputTypes['public']['Profile']['deletedAt'];
+    displayName: FieldOutputTypes['public']['Profile']['displayName'];
+    gender: FieldOutputTypes['public']['Profile']['gender'];
+    id: FieldOutputTypes['public']['Profile']['id'];
+    interestedIn: FieldOutputTypes['public']['Profile']['interestedIn'];
+    relationshipGoal: FieldOutputTypes['public']['Profile']['relationshipGoal'];
+    religion: FieldOutputTypes['public']['Profile']['religion'];
+    religionVisibility: FieldOutputTypes['public']['Profile']['religionVisibility'];
+    updatedAt: FieldOutputTypes['public']['Profile']['updatedAt'];
+    verificationStatus: FieldOutputTypes['public']['Profile']['verificationStatus'];
+    interests: public_ProfileInterest[];
+    photos: public_ProfilePhoto[];
+    readonly [RelationKeys]?: 'interests' | 'photos';
+  };
+  export type public_ProfileInterest = {
+    interestId: FieldOutputTypes['public']['ProfileInterest']['interestId'];
+    profileId: FieldOutputTypes['public']['ProfileInterest']['profileId'];
+    interest: public_Interest;
+    profile: public_Profile;
+    readonly [RelationKeys]?: 'interest' | 'profile';
+  };
+  export type public_ProfilePhoto = {
+    createdAt: FieldOutputTypes['public']['ProfilePhoto']['createdAt'];
+    id: FieldOutputTypes['public']['ProfilePhoto']['id'];
+    moderationStatus: FieldOutputTypes['public']['ProfilePhoto']['moderationStatus'];
+    profileId: FieldOutputTypes['public']['ProfilePhoto']['profileId'];
+    sortOrder: FieldOutputTypes['public']['ProfilePhoto']['sortOrder'];
+    storagePath: FieldOutputTypes['public']['ProfilePhoto']['storagePath'];
+    profile: public_Profile;
+    readonly [RelationKeys]?: 'profile';
   };
 }
 
 export declare const models: {
   public: {
-    Post: Models.public_Post;
-    User: Models.public_User;
+    Interest: Models.public_Interest;
+    Profile: Models.public_Profile;
+    ProfileInterest: Models.public_ProfileInterest;
+    ProfilePhoto: Models.public_ProfilePhoto;
   };
 };
 
@@ -351,59 +449,70 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly Post: {
+            readonly interests: {
               columns: {
-                readonly authorId: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly content: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly createdAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
+                    readonly expression: 'gen_random_uuid()';
                   };
                   readonly many: false;
                 };
-                readonly title: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                readonly label: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
                   readonly nullable: false;
+                  readonly typeParams: { readonly length: 80 };
                   readonly many: false;
                 };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
+                readonly slug: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
+                  readonly typeParams: { readonly length: 50 };
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['slug']; readonly name: 'interests_slug_key' },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly profile_interests: {
+              columns: {
+                readonly interest_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['profile_id', 'interest_id'];
+                readonly name: 'profile_interests_pkey';
+              };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Post_authorId_idx_e47547ed';
-                  readonly prefix: 'Post_authorId_idx';
-                  readonly columns: readonly ['authorId'];
+                  readonly name: 'profile_interests_interest_idx';
+                  readonly columns: readonly ['interest_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'profile_interests_profile_id_idx_ff36b76a';
+                  readonly prefix: 'profile_interests_profile_id_idx';
+                  readonly columns: readonly ['profile_id'];
                   readonly unique: false;
                 },
               ];
@@ -411,20 +520,34 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Post';
-                    readonly columns: readonly ['authorId'];
+                    readonly tableName: 'profile_interests';
+                    readonly columns: readonly ['profile_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'profiles';
                     readonly columns: readonly ['id'];
                   };
+                  readonly name: 'profile_interests_profile_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profile_interests';
+                    readonly columns: readonly ['interest_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'interests';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'profile_interests_interest_id_fkey';
                 },
               ];
             };
-            readonly User: {
+            readonly profile_photos: {
               columns: {
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -432,46 +555,235 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly email: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly moderation_status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly profile_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sort_order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly storage_path: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['profile_id', 'sort_order'];
+                  readonly name: 'profile_photos_order_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'profile_photos_profile_idx';
+                  readonly columns: readonly ['profile_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profile_photos';
+                    readonly columns: readonly ['profile_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'profile_photos_profile_id_fkey';
+                },
+              ];
+            };
+            readonly profiles: {
+              columns: {
+                readonly account_status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'active'>;
+                  };
+                  readonly many: false;
+                };
+                readonly bio: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly birth_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly city: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly country_code: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 2 };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deleted_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly display_name: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 50 };
+                  readonly many: false;
+                };
+                readonly gender: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly interested_in: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly relationship_goal: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly religion: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
+                readonly religion_visibility: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'hidden'>;
                   };
                   readonly many: false;
                 };
-                readonly name: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
+                readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly username: {
+                readonly verification_status: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unverified'>;
+                  };
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
-              indexes: readonly [];
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'profiles_location_idx';
+                  readonly columns: readonly ['country_code', 'city'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
+            };
+          };
+          readonly valueSet: {
+            readonly AccountStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['active', 'paused', 'suspended', 'deleted'];
+            };
+            readonly Gender: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['male', 'female', 'other'];
+            };
+            readonly InterestedIn: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['men', 'women', 'everyone'];
+            };
+            readonly PhotoStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'approved', 'rejected'];
+            };
+            readonly RelationshipGoal: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['marriage', 'serious_relationship', 'not_sure_yet'];
+            };
+            readonly VerificationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['unverified', 'pending', 'verified', 'rejected'];
+            };
+            readonly Visibility: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['hidden', 'matches', 'everyone'];
             };
           };
         };
@@ -484,22 +796,96 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-    readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly interests: { readonly namespace: 'public' & NamespaceId; readonly model: 'Interest' };
+    readonly profile_interests: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfileInterest';
+    };
+    readonly profile_photos: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfilePhoto';
+    };
+    readonly profiles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profile' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
-          readonly Post: {
+          readonly Interest: {
             readonly fields: {
-              readonly authorId: {
+              readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly content: {
+              readonly label: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 50 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly profiles: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfileInterest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['interestId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'interests';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly slug: { readonly column: 'slug' };
+              };
+            };
+          };
+          readonly Profile: {
+            readonly fields: {
+              readonly accountStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly bio: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly birthDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly city: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly countryCode: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 2 };
+                };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -509,11 +895,47 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly displayName: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 50 };
+                };
+              };
+              readonly gender: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly title: {
+              readonly interestedIn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly relationshipGoal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly religion: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
+              readonly religionVisibility: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -525,32 +947,105 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly verificationStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
-              readonly author: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+              readonly interests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfileInterest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['profileId'];
+                };
+              };
+              readonly photos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfilePhoto';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['profileId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'profiles';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accountStatus: { readonly column: 'account_status' };
+                readonly bio: { readonly column: 'bio' };
+                readonly birthDate: { readonly column: 'birth_date' };
+                readonly city: { readonly column: 'city' };
+                readonly countryCode: { readonly column: 'country_code' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deletedAt: { readonly column: 'deleted_at' };
+                readonly displayName: { readonly column: 'display_name' };
+                readonly gender: { readonly column: 'gender' };
+                readonly id: { readonly column: 'id' };
+                readonly interestedIn: { readonly column: 'interested_in' };
+                readonly relationshipGoal: { readonly column: 'relationship_goal' };
+                readonly religion: { readonly column: 'religion' };
+                readonly religionVisibility: { readonly column: 'religion_visibility' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly verificationStatus: { readonly column: 'verification_status' };
+              };
+            };
+          };
+          readonly ProfileInterest: {
+            readonly fields: {
+              readonly interestId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly profileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly interest: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Interest';
+                };
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['authorId'];
+                  readonly localFields: readonly ['interestId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly profile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['profileId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'Post';
+              readonly table: 'profile_interests';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly authorId: { readonly column: 'authorId' };
-                readonly content: { readonly column: 'content' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly id: { readonly column: 'id' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly interestId: { readonly column: 'interest_id' };
+                readonly profileId: { readonly column: 'profile_id' };
               };
             };
           };
-          readonly User: {
+          readonly ProfilePhoto: {
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
@@ -560,54 +1055,153 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly email: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly moderationStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly id: {
+              readonly profileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sortOrder: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly name: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
+              readonly storagePath: {
                 readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly username: {
-                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
-              readonly posts: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-                readonly cardinality: '1:N';
+              readonly profile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['authorId'];
+                  readonly localFields: readonly ['profileId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'User';
+              readonly table: 'profile_photos';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly email: { readonly column: 'email' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly username: { readonly column: 'username' };
+                readonly moderationStatus: { readonly column: 'moderation_status' };
+                readonly profileId: { readonly column: 'profile_id' };
+                readonly sortOrder: { readonly column: 'sort_order' };
+                readonly storagePath: { readonly column: 'storage_path' };
               };
             };
           };
+        };
+        readonly enum: {
+          readonly AccountStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'paused'; readonly value: 'paused' },
+              { readonly name: 'suspended'; readonly value: 'suspended' },
+              { readonly name: 'deleted'; readonly value: 'deleted' },
+            ];
+          };
+          readonly Gender: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'male'; readonly value: 'male' },
+              { readonly name: 'female'; readonly value: 'female' },
+              { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly InterestedIn: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'men'; readonly value: 'men' },
+              { readonly name: 'women'; readonly value: 'women' },
+              { readonly name: 'everyone'; readonly value: 'everyone' },
+            ];
+          };
+          readonly PhotoStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'pending'; readonly value: 'pending' },
+              { readonly name: 'approved'; readonly value: 'approved' },
+              { readonly name: 'rejected'; readonly value: 'rejected' },
+            ];
+          };
+          readonly RelationshipGoal: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'marriage'; readonly value: 'marriage' },
+              { readonly name: 'serious_relationship'; readonly value: 'serious_relationship' },
+              { readonly name: 'not_sure_yet'; readonly value: 'not_sure_yet' },
+            ];
+          };
+          readonly VerificationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'unverified'; readonly value: 'unverified' },
+              { readonly name: 'pending'; readonly value: 'pending' },
+              { readonly name: 'verified'; readonly value: 'verified' },
+              { readonly name: 'rejected'; readonly value: 'rejected' },
+            ];
+          };
+          readonly Visibility: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'hidden'; readonly value: 'hidden' },
+              { readonly name: 'matches'; readonly value: 'matches' },
+              { readonly name: 'everyone'; readonly value: 'everyone' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly AccountStatus: readonly [
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'paused'; readonly value: 'paused' },
+            { readonly name: 'suspended'; readonly value: 'suspended' },
+            { readonly name: 'deleted'; readonly value: 'deleted' },
+          ];
+          readonly Gender: readonly [
+            { readonly name: 'male'; readonly value: 'male' },
+            { readonly name: 'female'; readonly value: 'female' },
+            { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly InterestedIn: readonly [
+            { readonly name: 'men'; readonly value: 'men' },
+            { readonly name: 'women'; readonly value: 'women' },
+            { readonly name: 'everyone'; readonly value: 'everyone' },
+          ];
+          readonly PhotoStatus: readonly [
+            { readonly name: 'pending'; readonly value: 'pending' },
+            { readonly name: 'approved'; readonly value: 'approved' },
+            { readonly name: 'rejected'; readonly value: 'rejected' },
+          ];
+          readonly RelationshipGoal: readonly [
+            { readonly name: 'marriage'; readonly value: 'marriage' },
+            { readonly name: 'serious_relationship'; readonly value: 'serious_relationship' },
+            { readonly name: 'not_sure_yet'; readonly value: 'not_sure_yet' },
+          ];
+          readonly VerificationStatus: readonly [
+            { readonly name: 'unverified'; readonly value: 'unverified' },
+            { readonly name: 'pending'; readonly value: 'pending' },
+            { readonly name: 'verified'; readonly value: 'verified' },
+            { readonly name: 'rejected'; readonly value: 'rejected' },
+          ];
+          readonly Visibility: readonly [
+            { readonly name: 'hidden'; readonly value: 'hidden' },
+            { readonly name: 'matches'; readonly value: 'matches' },
+            { readonly name: 'everyone'; readonly value: 'everyone' },
+          ];
         };
       };
     };
@@ -644,71 +1238,6 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
-  readonly execution: {
-    readonly executionHash: ExecutionHash;
-    readonly mutations: {
-      readonly defaults: readonly [
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'Post';
-            readonly field: 'createdAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'Post';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'User';
-            readonly field: 'createdAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'User';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-      ];
-    };
-  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };
