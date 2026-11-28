@@ -4,8 +4,24 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "blocks": {
+      "model": "Block",
+      "namespace": "public"
+    },
     "interests": {
       "model": "Interest",
+      "namespace": "public"
+    },
+    "matches": {
+      "model": "Match",
+      "namespace": "public"
+    },
+    "messages": {
+      "model": "Message",
+      "namespace": "public"
+    },
+    "preferences": {
+      "model": "Preference",
       "namespace": "public"
     },
     "profile_interests": {
@@ -18,6 +34,14 @@
     },
     "profiles": {
       "model": "Profile",
+      "namespace": "public"
+    },
+    "reports": {
+      "model": "Report",
+      "namespace": "public"
+    },
+    "swipes": {
+      "model": "Swipe",
       "namespace": "public"
     }
   },
@@ -80,6 +104,36 @@
               }
             ]
           },
+          "LocationRange": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "city",
+                "value": "city"
+              },
+              {
+                "name": "country",
+                "value": "country"
+              },
+              {
+                "name": "anywhere",
+                "value": "anywhere"
+              }
+            ]
+          },
+          "MatchStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "unmatched",
+                "value": "unmatched"
+              }
+            ]
+          },
           "PhotoStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -111,6 +165,69 @@
               {
                 "name": "not_sure_yet",
                 "value": "not_sure_yet"
+              }
+            ]
+          },
+          "ReportReason": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "fake_profile",
+                "value": "fake_profile"
+              },
+              {
+                "name": "harassment",
+                "value": "harassment"
+              },
+              {
+                "name": "inappropriate_photo",
+                "value": "inappropriate_photo"
+              },
+              {
+                "name": "underage",
+                "value": "underage"
+              },
+              {
+                "name": "scam",
+                "value": "scam"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
+          "ReportStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "open",
+                "value": "open"
+              },
+              {
+                "name": "reviewing",
+                "value": "reviewing"
+              },
+              {
+                "name": "actioned",
+                "value": "actioned"
+              },
+              {
+                "name": "dismissed",
+                "value": "dismissed"
+              }
+            ]
+          },
+          "SwipeAction": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "like",
+                "value": "like"
+              },
+              {
+                "name": "pass",
+                "value": "pass"
               }
             ]
           },
@@ -154,6 +271,93 @@
           }
         },
         "models": {
+          "Block": {
+            "fields": {
+              "blockedId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "blockerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "blocked": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "blockedId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              },
+              "blocker": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "blockerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "blockedId": {
+                  "column": "blocked_id"
+                },
+                "blockerId": {
+                  "column": "blocker_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "blocks"
+            }
+          },
           "Interest": {
             "fields": {
               "id": {
@@ -215,6 +419,373 @@
               },
               "namespaceId": "public",
               "table": "interests"
+            }
+          },
+          "Match": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "profileHighId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "profileLowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MatchStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "unmatchedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "matchId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "profileHigh": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profileHighId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              },
+              "profileLow": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profileLowId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "profileHighId": {
+                  "column": "profile_high_id"
+                },
+                "profileLowId": {
+                  "column": "profile_low_id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "unmatchedAt": {
+                  "column": "unmatched_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "matches"
+            }
+          },
+          "Message": {
+            "fields": {
+              "body": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 2000
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "matchId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "readAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "senderId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "match": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "matchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Match",
+                  "namespace": "public"
+                }
+              },
+              "sender": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "senderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "body": {
+                  "column": "body"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deletedAt": {
+                  "column": "deleted_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "matchId": {
+                  "column": "match_id"
+                },
+                "readAt": {
+                  "column": "read_at"
+                },
+                "senderId": {
+                  "column": "sender_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "messages"
+            }
+          },
+          "Preference": {
+            "fields": {
+              "locationRange": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LocationRange",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "maxAge": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "minAge": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "onlySameReligion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "preferredReligion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
+              "profileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "profile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "locationRange": {
+                  "column": "location_range"
+                },
+                "maxAge": {
+                  "column": "max_age"
+                },
+                "minAge": {
+                  "column": "min_age"
+                },
+                "onlySameReligion": {
+                  "column": "only_same_religion"
+                },
+                "preferredReligion": {
+                  "column": "preferred_religion"
+                },
+                "profileId": {
+                  "column": "profile_id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "preferences"
             }
           },
           "Profile": {
@@ -390,6 +961,36 @@
               }
             },
             "relations": {
+              "blocksMade": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "blockerId"
+                  ]
+                },
+                "to": {
+                  "model": "Block",
+                  "namespace": "public"
+                }
+              },
+              "blocksReceived": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "blockedId"
+                  ]
+                },
+                "to": {
+                  "model": "Block",
+                  "namespace": "public"
+                }
+              },
               "interests": {
                 "cardinality": "1:N",
                 "on": {
@@ -405,6 +1006,51 @@
                   "namespace": "public"
                 }
               },
+              "matchesAsHigh": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profileHighId"
+                  ]
+                },
+                "to": {
+                  "model": "Match",
+                  "namespace": "public"
+                }
+              },
+              "matchesAsLow": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profileLowId"
+                  ]
+                },
+                "to": {
+                  "model": "Match",
+                  "namespace": "public"
+                }
+              },
+              "messagesSent": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "senderId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
               "photos": {
                 "cardinality": "1:N",
                 "on": {
@@ -417,6 +1063,82 @@
                 },
                 "to": {
                   "model": "ProfilePhoto",
+                  "namespace": "public"
+                }
+              },
+              "preference": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profileId"
+                  ]
+                },
+                "to": {
+                  "model": "Preference",
+                  "namespace": "public"
+                }
+              },
+              "reportsMade": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reporterId"
+                  ]
+                },
+                "to": {
+                  "model": "Report",
+                  "namespace": "public"
+                }
+              },
+              "reportsReceived": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reportedId"
+                  ]
+                },
+                "to": {
+                  "model": "Report",
+                  "namespace": "public"
+                }
+              },
+              "swipesGiven": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fromProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "Swipe",
+                  "namespace": "public"
+                }
+              },
+              "swipesReceived": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "toProfileId"
+                  ]
+                },
+                "to": {
+                  "model": "Swipe",
                   "namespace": "public"
                 }
               }
@@ -636,6 +1358,254 @@
               "namespaceId": "public",
               "table": "profile_photos"
             }
+          },
+          "Report": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "details": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 1000
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ReportReason",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "reportedId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reporterId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ReportStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "reported": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "reportedId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              },
+              "reporter": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "reporterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "details": {
+                  "column": "details"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "reportedId": {
+                  "column": "reported_id"
+                },
+                "reporterId": {
+                  "column": "reporter_id"
+                },
+                "reviewedAt": {
+                  "column": "reviewed_at"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "reports"
+            }
+          },
+          "Swipe": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SwipeAction",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fromProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "toProfileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "fromProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "fromProfileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              },
+              "toProfile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "toProfileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "fromProfileId": {
+                  "column": "from_profile_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "toProfileId": {
+                  "column": "to_profile_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "swipes"
+            }
           }
         }
       }
@@ -646,10 +1616,30 @@
       "public": {
         "entries": {
           "rls": {
+            "blocks": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "blocks"
+            },
             "interests": {
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "interests"
+            },
+            "matches": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "matches"
+            },
+            "messages": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "messages"
+            },
+            "preferences": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "preferences"
             },
             "profile_interests": {
               "kind": "rls",
@@ -665,9 +1655,136 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "profiles"
+            },
+            "reports": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "reports"
+            },
+            "swipes": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "swipes"
             }
           },
           "table": {
+            "blocks": {
+              "checks": [
+                {
+                  "expression": "(blocker_id <> blocked_id)",
+                  "name": "blocks_not_self_check_4a3bfb0a",
+                  "prefix": "blocks_not_self_check"
+                }
+              ],
+              "columns": {
+                "blocked_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "blocker_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "blocks_blocker_id_idx_e9326670"
+                  },
+                  "name": "blocks_blocker_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "blocker_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "blocks"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "blocks_blocked_idx"
+                  },
+                  "name": "blocks_blocked_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "blocked_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "blocks"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "blocked_id"
+                  ],
+                  "name": "blocks_blocked_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "blocker_id"
+                  ],
+                  "name": "blocks_blocker_id_idx_e9326670",
+                  "prefix": "blocks_blocker_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "blocker_id",
+                    "blocked_id"
+                  ],
+                  "name": "blocks_pair_key"
+                }
+              ]
+            },
             "interests": {
               "columns": {
                 "id": {
@@ -711,6 +1828,406 @@
                   "name": "interests_slug_key"
                 }
               ]
+            },
+            "matches": {
+              "checks": [
+                {
+                  "expression": "(profile_low_id < profile_high_id)",
+                  "name": "matches_order_check_8bd57335",
+                  "prefix": "matches_order_check"
+                },
+                {
+                  "expression": "\"status\" IN ('active', 'unmatched')",
+                  "name": "matches_status_check_9bfd7e42",
+                  "prefix": "matches_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "profile_high_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "profile_low_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MatchStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "unmatched_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "matches_profile_low_id_idx_0ebe8a38"
+                  },
+                  "name": "matches_low_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "profile_low_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "matches"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "matches_high_idx"
+                  },
+                  "name": "matches_high_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "profile_high_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "matches"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "profile_high_id"
+                  ],
+                  "name": "matches_high_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profile_low_id"
+                  ],
+                  "name": "matches_profile_low_id_idx_0ebe8a38",
+                  "prefix": "matches_profile_low_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "profile_low_id",
+                    "profile_high_id"
+                  ],
+                  "name": "matches_pair_key"
+                }
+              ]
+            },
+            "messages": {
+              "checks": [
+                {
+                  "expression": "(char_length(body) > 0)",
+                  "name": "messages_not_empty_915ef019",
+                  "prefix": "messages_not_empty"
+                }
+              ],
+              "columns": {
+                "body": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 2000
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "deleted_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "match_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "read_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sender_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "messages_match_id_idx_105a9a80"
+                  },
+                  "name": "messages_match_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "match_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "matches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "messages_sender_id_idx_311853a4"
+                  },
+                  "name": "messages_sender_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sender_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "match_id"
+                  ],
+                  "name": "messages_match_id_idx_105a9a80",
+                  "prefix": "messages_match_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "match_id",
+                    "created_at"
+                  ],
+                  "name": "messages_match_time_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sender_id"
+                  ],
+                  "name": "messages_sender_id_idx_311853a4",
+                  "prefix": "messages_sender_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "preferences": {
+              "checks": [
+                {
+                  "expression": "(min_age >= 18 and max_age <= 99 and min_age <= max_age)",
+                  "name": "preferences_age_check_b8b487a9",
+                  "prefix": "preferences_age_check"
+                },
+                {
+                  "expression": "\"location_range\" IN ('city', 'country', 'anywhere')",
+                  "name": "preferences_location_range_check_013cb06a",
+                  "prefix": "preferences_location_range_check"
+                }
+              ],
+              "columns": {
+                "location_range": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "country"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LocationRange",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "max_age": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 99
+                  },
+                  "nullable": false
+                },
+                "min_age": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 18
+                  },
+                  "nullable": false
+                },
+                "only_same_religion": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "preferred_religion": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
+                "profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "preferences_profile_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "preferences"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "profile_id"
+                ]
+              },
+              "uniques": []
             },
             "profile_interests": {
               "columns": {
@@ -921,11 +2438,6 @@
                   "prefix": "profiles_adult_check"
                 },
                 {
-                  "expression": "(bio is null or char_length(bio) <= 500)",
-                  "name": "profiles_bio_length_check_01478406",
-                  "prefix": "profiles_bio_length_check"
-                },
-                {
                   "expression": "\"gender\" IN ('male', 'female', 'other')",
                   "name": "profiles_gender_check_f90b1c49",
                   "prefix": "profiles_gender_check"
@@ -934,6 +2446,11 @@
                   "expression": "\"interested_in\" IN ('men', 'women', 'everyone')",
                   "name": "profiles_interested_in_check_649306d8",
                   "prefix": "profiles_interested_in_check"
+                },
+                {
+                  "expression": "(bio is null or char_length(bio) <= 500)",
+                  "name": "profiles_max_bio_chars_01478406",
+                  "prefix": "profiles_max_bio_chars"
                 },
                 {
                   "expression": "\"relationship_goal\" IN ('marriage', 'serious_relationship', 'not_sure_yet')",
@@ -1127,6 +2644,317 @@
                 ]
               },
               "uniques": []
+            },
+            "reports": {
+              "checks": [
+                {
+                  "expression": "(reporter_id <> reported_id)",
+                  "name": "reports_not_self_check_cd4be280",
+                  "prefix": "reports_not_self_check"
+                },
+                {
+                  "expression": "\"reason\" IN ('fake_profile', 'harassment', 'inappropriate_photo', 'underage', 'scam', 'other')",
+                  "name": "reports_reason_check_57e6efe6",
+                  "prefix": "reports_reason_check"
+                },
+                {
+                  "expression": "\"status\" IN ('open', 'reviewing', 'actioned', 'dismissed')",
+                  "name": "reports_status_check_c6126283",
+                  "prefix": "reports_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "details": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 1000
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ReportReason",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "reported_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reporter_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reviewed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "open"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ReportStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "reports_reporter_id_idx_3eeed9a0"
+                  },
+                  "name": "reports_reporter_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "reporter_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "reports"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "reports_reported_idx"
+                  },
+                  "name": "reports_reported_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "reported_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "reports"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "reported_id"
+                  ],
+                  "name": "reports_reported_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reporter_id"
+                  ],
+                  "name": "reports_reporter_id_idx_3eeed9a0",
+                  "prefix": "reports_reporter_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "created_at"
+                  ],
+                  "name": "reports_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "swipes": {
+              "checks": [
+                {
+                  "expression": "\"action\" IN ('like', 'pass')",
+                  "name": "swipes_action_check_fb744a5d",
+                  "prefix": "swipes_action_check"
+                },
+                {
+                  "expression": "(from_profile_id <> to_profile_id)",
+                  "name": "swipes_not_self_check_cb8723c8",
+                  "prefix": "swipes_not_self_check"
+                }
+              ],
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SwipeAction",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "from_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "to_profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "swipes_from_profile_id_idx_bf16524e"
+                  },
+                  "name": "swipes_from_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "from_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "swipes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "swipes_to_profile_id_idx_d42e0a17"
+                  },
+                  "name": "swipes_to_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "to_profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "swipes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "from_profile_id"
+                  ],
+                  "name": "swipes_from_profile_id_idx_bf16524e",
+                  "prefix": "swipes_from_profile_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "to_profile_id",
+                    "action"
+                  ],
+                  "name": "swipes_to_action_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "to_profile_id"
+                  ],
+                  "name": "swipes_to_profile_id_idx_d42e0a17",
+                  "prefix": "swipes_to_profile_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "from_profile_id",
+                    "to_profile_id"
+                  ],
+                  "name": "swipes_pair_key"
+                }
+              ]
             }
           },
           "valueSet": {
@@ -1155,6 +2983,21 @@
                 "everyone"
               ]
             },
+            "LocationRange": {
+              "kind": "valueSet",
+              "values": [
+                "city",
+                "country",
+                "anywhere"
+              ]
+            },
+            "MatchStatus": {
+              "kind": "valueSet",
+              "values": [
+                "active",
+                "unmatched"
+              ]
+            },
             "PhotoStatus": {
               "kind": "valueSet",
               "values": [
@@ -1169,6 +3012,33 @@
                 "marriage",
                 "serious_relationship",
                 "not_sure_yet"
+              ]
+            },
+            "ReportReason": {
+              "kind": "valueSet",
+              "values": [
+                "fake_profile",
+                "harassment",
+                "inappropriate_photo",
+                "underage",
+                "scam",
+                "other"
+              ]
+            },
+            "ReportStatus": {
+              "kind": "valueSet",
+              "values": [
+                "open",
+                "reviewing",
+                "actioned",
+                "dismissed"
+              ]
+            },
+            "SwipeAction": {
+              "kind": "valueSet",
+              "values": [
+                "like",
+                "pass"
               ]
             },
             "VerificationStatus": {
@@ -1194,7 +3064,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "32aed03e96231ca66ac04e18a2bc79a98aa0401773b3456e5b71b7658241a189"
+    "storageHash": "2b328f0f61a1ff5a432c9f573797c3bd736ef800bf6e3aea29b1a7130cbbde44"
   },
   "capabilities": {
     "postgres": {

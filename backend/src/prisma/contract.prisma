@@ -1,5 +1,6 @@
 // use prisma-8
-// Dating App contract, part 1: profiles, photos, interests.
+// Dating App contract: profiles, photos, interests, preferences,
+// swipes, matches, messages, blocks, reports.
 // Every table has row-level security (@@rls). No policies exist yet,
 // so nothing is readable until we add policies on purpose.
 
@@ -54,29 +55,76 @@ enum PhotoStatus {
   rejected = "rejected"
 }
 
+enum LocationRange {
+  @@type("pg/text@1")
+  city = "city"
+  country = "country"
+  anywhere = "anywhere"
+}
+
+enum SwipeAction {
+  @@type("pg/text@1")
+  like = "like"
+  pass = "pass"
+}
+
+enum MatchStatus {
+  @@type("pg/text@1")
+  active = "active"
+  unmatched = "unmatched"
+}
+
+enum ReportReason {
+  @@type("pg/text@1")
+  fake_profile = "fake_profile"
+  harassment = "harassment"
+  inappropriate_photo = "inappropriate_photo"
+  underage = "underage"
+  scam = "scam"
+  other = "other"
+}
+
+enum ReportStatus {
+  @@type("pg/text@1")
+  open = "open"
+  reviewing = "reviewing"
+  actioned = "actioned"
+  dismissed = "dismissed"
+}
+
 // id is the same value as the Supabase login user id (auth.users.id).
 model Profile {
-  id                 Uuid                                    @id
-  displayName        String(storage: varchar, length: 50)    @map("display_name")
-  birthDate          Date                                    @map("birth_date")
+  id                 Uuid                                   @id
+  displayName        String(storage: varchar, length: 50)   @map("display_name")
+  birthDate          Date                                   @map("birth_date")
   gender             Gender
-  interestedIn       InterestedIn                            @map("interested_in")
+  interestedIn       InterestedIn                           @map("interested_in")
   city               String(storage: varchar, length: 80)
-  countryCode        String(storage: char, length: 2)        @map("country_code")
+  countryCode        String(storage: char, length: 2)       @map("country_code")
   bio                String?
-  relationshipGoal   RelationshipGoal                        @map("relationship_goal")
+  relationshipGoal   RelationshipGoal                       @map("relationship_goal")
   religion           String(storage: varchar, length: 40)?
-  religionVisibility Visibility                              @default(hidden) @map("religion_visibility")
-  accountStatus      AccountStatus                           @default(active) @map("account_status")
-  verificationStatus VerificationStatus                      @default(unverified) @map("verification_status")
-  createdAt          DateTime                                @default(now()) @map("created_at")
-  updatedAt          DateTime                                @default(now()) @map("updated_at")
-  deletedAt          DateTime?                               @map("deleted_at")
+  religionVisibility Visibility                             @default(hidden) @map("religion_visibility")
+  accountStatus      AccountStatus                          @default(active) @map("account_status")
+  verificationStatus VerificationStatus                     @default(unverified) @map("verification_status")
+  createdAt          DateTime                               @default(now()) @map("created_at")
+  updatedAt          DateTime                               @default(now()) @map("updated_at")
+  deletedAt          DateTime?                              @map("deleted_at")
   photos             ProfilePhoto[]
   interests          ProfileInterest[]
+  preference         Preference?
+  swipesGiven        Swipe[]                                @relation("SwipeFrom")
+  swipesReceived     Swipe[]                                @relation("SwipeTo")
+  matchesAsLow       Match[]                                @relation("MatchLow")
+  matchesAsHigh      Match[]                                @relation("MatchHigh")
+  messagesSent       Message[]                              @relation("MessageSender")
+  blocksMade         Block[]                                @relation("BlockBy")
+  blocksReceived     Block[]                                @relation("BlockTarget")
+  reportsMade        Report[]                               @relation("ReportBy")
+  reportsReceived    Report[]                               @relation("ReportAbout")
 
   @@check(expression: sql`(birth_date <= (current_date - interval '18 years'))`, name: "profiles_adult_check")
-  @@check(expression: sql`(bio is null or char_length(bio) <= 500)`, name: "profiles_bio_length_check")
+  @@check(expression: sql`(bio is null or char_length(bio) <= 500)`, name: "profiles_max_bio_chars")
   @@index([countryCode, city], map: "profiles_location_idx")
   @@rls
   @@map("profiles")
@@ -118,4 +166,105 @@ model ProfileInterest {
   @@index([interestId], map: "profile_interests_interest_idx")
   @@rls
   @@map("profile_interests")
+}
+
+model Preference {
+  profileId         Uuid                                   @id @map("profile_id")
+  minAge            Int                                    @default(18) @map("min_age")
+  maxAge            Int                                    @default(99) @map("max_age")
+  locationRange     LocationRange                          @default(country) @map("location_range")
+  preferredReligion String(storage: varchar, length: 40)?  @map("preferred_religion")
+  onlySameReligion  Boolean                                @default(false) @map("only_same_religion")
+  updatedAt         DateTime                               @default(now()) @map("updated_at")
+  profile           Profile                                @relation(fields: [profileId], references: [id], onDelete: Cascade, map: "preferences_profile_id_fkey")
+
+  @@check(expression: sql`(min_age >= 18 and max_age <= 99 and min_age <= max_age)`, name: "preferences_age_check")
+  @@rls
+  @@map("preferences")
+}
+
+model Swipe {
+  id            Uuid        @id @default(sql`gen_random_uuid()`)
+  fromProfileId Uuid        @map("from_profile_id")
+  toProfileId   Uuid        @map("to_profile_id")
+  action        SwipeAction
+  createdAt     DateTime    @default(now()) @map("created_at")
+  fromProfile   Profile     @relation("SwipeFrom", fields: [fromProfileId], references: [id], onDelete: Cascade, map: "swipes_from_fkey")
+  toProfile     Profile     @relation("SwipeTo", fields: [toProfileId], references: [id], onDelete: Cascade, map: "swipes_to_fkey")
+
+  @@unique([fromProfileId, toProfileId], map: "swipes_pair_key")
+  @@check(expression: sql`(from_profile_id <> to_profile_id)`, name: "swipes_not_self_check")
+  @@index([toProfileId, action], map: "swipes_to_action_idx")
+  @@rls
+  @@map("swipes")
+}
+
+// A pair is stored once. The smaller id is always profile_low_id.
+model Match {
+  id            Uuid        @id @default(sql`gen_random_uuid()`)
+  profileLowId  Uuid        @map("profile_low_id")
+  profileHighId Uuid        @map("profile_high_id")
+  status        MatchStatus @default(active)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  unmatchedAt   DateTime?   @map("unmatched_at")
+  profileLow    Profile     @relation("MatchLow", fields: [profileLowId], references: [id], onDelete: Cascade, map: "matches_low_fkey")
+  profileHigh   Profile     @relation("MatchHigh", fields: [profileHighId], references: [id], onDelete: Cascade, map: "matches_high_fkey")
+  messages      Message[]
+
+  @@unique([profileLowId, profileHighId], map: "matches_pair_key")
+  @@check(expression: sql`(profile_low_id < profile_high_id)`, name: "matches_order_check")
+  @@index([profileHighId], map: "matches_high_idx")
+  @@rls
+  @@map("matches")
+}
+
+model Message {
+  id        Uuid                                    @id @default(sql`gen_random_uuid()`)
+  matchId   Uuid                                    @map("match_id")
+  senderId  Uuid                                    @map("sender_id")
+  body      String(storage: varchar, length: 2000)
+  createdAt DateTime                                @default(now()) @map("created_at")
+  readAt    DateTime?                               @map("read_at")
+  deletedAt DateTime?                               @map("deleted_at")
+  match     Match                                   @relation(fields: [matchId], references: [id], onDelete: Cascade, map: "messages_match_fkey")
+  sender    Profile                                 @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade, map: "messages_sender_fkey")
+
+  @@check(expression: sql`(char_length(body) > 0)`, name: "messages_not_empty")
+  @@index([matchId, createdAt], map: "messages_match_time_idx")
+  @@rls
+  @@map("messages")
+}
+
+model Block {
+  id        Uuid     @id @default(sql`gen_random_uuid()`)
+  blockerId Uuid     @map("blocker_id")
+  blockedId Uuid     @map("blocked_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  blocker   Profile  @relation("BlockBy", fields: [blockerId], references: [id], onDelete: Cascade, map: "blocks_blocker_fkey")
+  blocked   Profile  @relation("BlockTarget", fields: [blockedId], references: [id], onDelete: Cascade, map: "blocks_blocked_fkey")
+
+  @@unique([blockerId, blockedId], map: "blocks_pair_key")
+  @@check(expression: sql`(blocker_id <> blocked_id)`, name: "blocks_not_self_check")
+  @@index([blockedId], map: "blocks_blocked_idx")
+  @@rls
+  @@map("blocks")
+}
+
+model Report {
+  id         Uuid                                    @id @default(sql`gen_random_uuid()`)
+  reporterId Uuid                                    @map("reporter_id")
+  reportedId Uuid                                    @map("reported_id")
+  reason     ReportReason
+  details    String(storage: varchar, length: 1000)?
+  status     ReportStatus                            @default(open)
+  createdAt  DateTime                                @default(now()) @map("created_at")
+  reviewedAt DateTime?                               @map("reviewed_at")
+  reporter   Profile                                 @relation("ReportBy", fields: [reporterId], references: [id], onDelete: Cascade, map: "reports_reporter_fkey")
+  reported   Profile                                 @relation("ReportAbout", fields: [reportedId], references: [id], onDelete: Cascade, map: "reports_reported_fkey")
+
+  @@check(expression: sql`(reporter_id <> reported_id)`, name: "reports_not_self_check")
+  @@index([status, createdAt], map: "reports_status_idx")
+  @@index([reportedId], map: "reports_reported_idx")
+  @@rls
+  @@map("reports")
 }
