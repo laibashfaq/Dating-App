@@ -25,7 +25,7 @@ export const pool = new Pool({
   connectionString,
   ssl: { ca, rejectUnauthorized: true },
   max: 5,
-  connectionTimeoutMillis: 5_000,
+  connectionTimeoutMillis: 15_000,
   idleTimeoutMillis: 30_000,
 });
 
