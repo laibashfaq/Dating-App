@@ -26,7 +26,13 @@ export const pool = new Pool({
   ssl: { ca, rejectUnauthorized: true },
   max: 5,
   connectionTimeoutMillis: 15_000,
-  idleTimeoutMillis: 30_000,
+  idleTimeoutMillis: 300_000,
+  keepAlive: true,
+});
+
+// A broken idle connection must never crash the backend.
+pool.on('error', (err) => {
+  console.warn('Database pool error:', err.message);
 });
 
 export const contract = contractFromJson<Contract>(contractJson);
